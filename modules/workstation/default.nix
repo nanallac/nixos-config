@@ -3,7 +3,31 @@
 {
   environment.systemPackages = with pkgs; [
     usbutils
+    libnotify
+    file-roller
+    zathura
+    imv
   ];
+
+  # Desktop GPG integration; the generic gnupg CLI lives in core.
+  programs.gnupg.agent = {
+    enable = true;
+    pinentryPackage = pkgs.pinentry-gnome3;
+  };
+
+  xdg.mime.defaultApplications = {
+    "application/pdf" = "org.pwmt.zathura.desktop";
+    "image/png" = "imv.desktop";
+    "image/jpeg" = "imv.desktop";
+    "image/webp" = "imv.desktop";
+    "image/gif" = "imv.desktop";
+    "application/zip" = "org.gnome.FileRoller.desktop";
+    "application/x-7z-compressed" = "org.gnome.FileRoller.desktop";
+    "application/x-rar-compressed" = "org.gnome.FileRoller.desktop";
+    "application/x-tar" = "org.gnome.FileRoller.desktop";
+    "application/gzip" = "org.gnome.FileRoller.desktop";
+    "application/x-compressed-tar" = "org.gnome.FileRoller.desktop";
+  };
 
   programs.localsend = {
     enable = true;

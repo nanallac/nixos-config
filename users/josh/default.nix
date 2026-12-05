@@ -15,7 +15,6 @@
         "docker"
         "audio"
         "video"
-        "disk"
         "input"
         "render"
         "dialout"

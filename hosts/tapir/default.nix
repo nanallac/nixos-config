@@ -24,8 +24,6 @@
   programs.virt-manager.enable = true;
   users.users.josh.extraGroups = [ "libvirtd" "docker" ];
 
-  services.guix.enable = true;
-
   # Login: Noctalia Greeter on greetd. Niri provides the Wayland session.
   services.displayManager.noctalia-greeter = {
     enable = true;
@@ -79,17 +77,25 @@
   xdg.mime.defaultApplications."inode/directory" = "thunar.desktop";
 
   environment.systemPackages = [
-    pkgs.grim
-    pkgs.slurp
     pkgs.wl-clipboard
     pkgs.brightnessctl
-    pkgs.playerctl
     pkgs.kanshi
     pkgs.swaylock
     pkgs.xwayland-satellite
     pkgs.bibata-cursors
     pkgs.adwaita-icon-theme
+
+    # Physical-machine diagnostics.
+    pkgs.smartmontools
+    pkgs.nvme-cli
   ];
+
+  services.btrfs.autoScrub = {
+    enable = true;
+    interval = "weekly";
+  };
+
+  services.smartd.enable = true;
 
   qt.enable = true;
   programs.gdk-pixbuf.modulePackages = [ pkgs.librsvg ];

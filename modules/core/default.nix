@@ -35,11 +35,25 @@
   environment = {
     defaultPackages = lib.mkForce [ ];
     systemPackages = [
-      pkgs.screen
       pkgs.htop
       pkgs.tree
       pkgs.fuse # required for restic mount
       pkgs.ghostty.terminfo
+
+      # Generic CLI baseline, useful on servers and workstations.
+      pkgs.curl
+      pkgs.wget
+      pkgs.rsync
+      pkgs.unzip
+      pkgs.zip
+      pkgs.jq
+      pkgs.fd
+      pkgs.bat
+      pkgs.ripgrep
+      pkgs.pciutils
+      pkgs.file
+      pkgs.less
+      pkgs.gnupg
     ];
   };
 

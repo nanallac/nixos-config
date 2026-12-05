@@ -8,10 +8,7 @@ input {
         xkb {
             // You can set rules, model, layout, variant and options.
             // For more information, see xkeyboard-config(7).
-
-            // For example:
-            // layout "us,ru"
-            // options "grp:win_space_toggle,compose:ralt,ctrl:nocaps"
+            layout "us"
         }
 
         // You can set the keyboard repeat parameters. The defaults match wlroots and sway.
@@ -29,8 +26,8 @@ input {
     // Omitting settings disables them, or leaves them at their default values.
     touchpad {
         tap
-        // dwt
-        // dwtp
+        dwt
+        dwtp
         natural-scroll
         // accel-speed 0.2
         // accel-profile "flat"
@@ -244,8 +241,8 @@ screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
 // Settings for the "Important Hotkeys" overlay.
 hotkey-overlay {
-    // Uncomment this line if you don't want to see the hotkey help at niri startup.
-    // skip-at-startup
+    // Don't show the hotkey help at every login.
+    skip-at-startup
 }
 
 // Animation settings.
