@@ -1,4 +1,4 @@
-{ inputs, config, lib, pkgs, system, ... }:
+{ inputs, config, lib, pkgs, self, system, ... }:
 
 {
   imports = [
@@ -6,6 +6,7 @@
     ./hardware-configuration.nix
     ./disk-config.nix
 
+    ../../modules/desktop/river.nix
     ../../modules/wifi
     ../../modules/workstation
   ];
@@ -26,50 +27,70 @@
 
   services.guix.enable = true;
 
-  # Display Manager & Desktop Manager
-
-  services = {
-    desktopManager.plasma6.enable = true;
-    displayManager.plasma-login-manager.enable = true;
+  # Login: greetd + tuigreet. The river session is provided by the custom
+  # river-kwm-session package below.
+  services.greetd = {
+    enable = true;
+    useTextGreeter = true;
+    settings.default_session.command =
+      "${lib.getExe pkgs.tuigreet} --time --remember --remember-session --asterisks"
+      + " --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
   };
 
+  services.displayManager.sessionPackages = [
+    self.packages.${system}.river-kwm-session
+  ];
+
+  # Quickshell desktop shell. River is not one of Dux Shell's optimised
+  # compositors, so Dux runs in its generic "other Wayland compositor"
+  # mode: bar/launcher/notifications/lock/calendar work, but there is no
+  # workspace/tag widget because river has no workspace protocol.
+  programs.dux-shell = {
+    enable = true;
+    systemd.enable = true;
+    systemd.target = "river-session.target";
+  };
+
+  # KDE Connect works without plasmashell.
   programs.kdeconnect.enable = true;
 
-  environment.systemPackages = with pkgs.kdePackages; [
-    # enabling online accounts for nextcloud with oauth sso
-    kaccounts-providers
-    kaccounts-integration
-    signond
-    signon-kwallet-extension
-    # so webdav works in dolphin
-    kio-extras
-    # for calendar/contacts
-    kdepim-runtime
+  environment.systemPackages = [
+    pkgs.river
+    self.packages.${system}.kwm
+    self.packages.${system}.kwim
+    pkgs.grim
+    pkgs.slurp
+    pkgs.wl-clipboard
+    pkgs.brightnessctl
+    pkgs.playerctl
+    pkgs.kanshi
+    pkgs.bibata-cursors
+    pkgs.adwaita-icon-theme
+    pkgs.dux-calendar
   ];
 
-  services.dbus.packages = with pkgs.kdePackages; [ signond ];
+  qt.enable = true;
+  programs.gdk-pixbuf.modulePackages = [ pkgs.librsvg ];
 
-  # fix online accounts nextcloud oauth flow
-  environment.variables.QML2_IMPORT_PATH = [
-    "${pkgs.kdePackages.qtwebengine}/lib/qt-6/qml"
-  ];
-
-  # KDE Wallet unlock
-  systemd.services.plasmalogin.serviceConfig.KeyringMode = "inherit";
-  security.pam.services.plasmalogin-autologin.rules.auth = {
-    systemd_loadkey = {
-      order = 0;
-      control = "optional";
-      modulePath = "${pkgs.systemd}/lib/security/pam_systemd_loadkey.so";
-    };
-    plasmalogin = {
-      order = 1;
-      control = "include";
-      modulePath = "plasmalogin";
-    };
+  xdg.icons.fallbackCursorThemes = [ "Bibata-Modern-Classic" ];
+  environment.sessionVariables = {
+    XCURSOR_THEME = "Bibata-Modern-Classic";
+    XCURSOR_SIZE = "24";
+    NIXOS_OZONE_WL = "1";
   };
 
-  #
+  services.upower.enable = true;
+  services.udisks2.enable = true;
+  services.geoclue2.enable = true;
+  services.fwupd.enable = true;
+  services.power-profiles-daemon.enable = true;
+  services.gnome.gnome-keyring.enable = true;
+  programs.seahorse.enable = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
+
+  # Tapir-only home configuration (river, kwm/kwim, DMS/PIM). The shared
+  # users/josh/default.nix is applied to every host.
+  home-manager.users.josh.imports = [ ./home.nix ];
 
   nixpkgs.hostPlatform = system;
 
