@@ -1,28 +1,6 @@
 // This config is in the KDL format: https://kdl.dev
 // "/-" comments out the following node.
 
-// dms related stuff
-
-include "dms/colors.kdl"
-include "dms/layout.kdl"
-include "dms/alttab.kdl"
-include "dms/binds.kdl"
-include "dms/outputs.kdl"
-include "dms/cursor.kdl"
-
-
-layer-rule {
-    match namespace="^quickshell$"
-    place-within-backdrop true
-}
-
-layer-rule {
-    match namespace="dms:blurwallpaper"
-    place-within-backdrop true
-}
-
-// rest
-
 prefer-no-csd
 
 input {
@@ -233,7 +211,7 @@ layout {
 // Add lines like this to spawn processes at startup.
 // Note that running niri as a session supports xdg-desktop-autostart,
 // which may be more convenient to use.
-// spawn-at-startup "alacritty" "-e" "fish"
+// spawn-at-startup "ghostty"
 
 // You can override environment variables for processes spawned by niri.
 environment {
@@ -418,20 +396,26 @@ binds {
     // shows a list of important hotkeys.
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // Suggested binds for running programs: terminal, app launcher, screen locker.
-    Mod+T { spawn "alacritty"; }
-    Mod+D { spawn "fuzzel"; }
-    Super+Alt+L { spawn "swaylock"; }
+    // Applications and Noctalia.
+    Mod+T { spawn "ghostty"; }
+    Mod+B { spawn "librewolf"; }
+    Mod+E { spawn "thunar"; }
+    Mod+D { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+Space { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
+    Mod+V { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
+    Mod+Shift+D { spawn "noctalia" "msg" "settings-toggle"; }
+    Mod+Shift+M { spawn "noctalia" "msg" "panel-toggle" "mic92/display-config:panel"; }
+    Super+Alt+L { spawn "sh" "-c" "noctalia msg session lock || exec swaylock -f"; }
 
-    // You can also use a shell:
-    // Mod+T { spawn "bash" "-c" "notify-send hello && exec alacritty"; }
-
-    // Example volume keys mappings for PipeWire & WirePlumber.
+    // Example volume and brightness keys for PipeWire, WirePlumber and sysfs.
     XF86AudioRaiseVolume { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@"   "0.1+"; }
     XF86AudioLowerVolume { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@"   "0.1-"; }
     XF86AudioMute        { spawn "wpctl" "set-mute"   "@DEFAULT_AUDIO_SINK@"   "toggle"; }
     XF86AudioMicMute     { spawn "wpctl" "set-mute"   "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86MonBrightnessUp   { spawn "brightnessctl" "set" "5%+"; }
+    XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
 
+    Mod+O { toggle-overview; }
     Mod+Q { close-window; }
 
     Mod+Left  { focus-column-left; }

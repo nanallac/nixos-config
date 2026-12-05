@@ -1,4 +1,4 @@
-{ inputs, config, lib, pkgs, self, system, ... }:
+{ inputs, config, lib, pkgs, system, ... }:
 
 {
   imports = [
@@ -6,7 +6,6 @@
     ./hardware-configuration.nix
     ./disk-config.nix
 
-    ../../modules/desktop/river.nix
     ../../modules/wifi
     ../../modules/workstation
   ];
@@ -27,46 +26,69 @@
 
   services.guix.enable = true;
 
-  # Login: greetd + tuigreet. The river session is provided by the custom
-  # river-kwm-session package below.
-  services.greetd = {
+  # Login: Noctalia Greeter on greetd. Niri provides the Wayland session.
+  services.displayManager.noctalia-greeter = {
     enable = true;
-    useTextGreeter = true;
-    settings.default_session.command =
-      "${lib.getExe pkgs.tuigreet} --time --remember --remember-session --asterisks"
-      + " --sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions";
+    settings = {
+      cursor = {
+        theme = "Bibata-Modern-Classic";
+        size = 24;
+      };
+      keyboard.layout = "us";
+      session.default = "Niri";
+    };
+    cursorTheme = {
+      package = pkgs.bibata-cursors;
+      name = "Bibata-Modern-Classic";
+    };
   };
 
-  services.displayManager.sessionPackages = [
-    self.packages.${system}.river-kwm-session
-  ];
+  # The greeter service doesn't inherit the session data path that NixOS
+  # exposes through the user's XDG_DATA_DIRS.
+  systemd.services.greetd.environment.XDG_DATA_DIRS =
+    "${config.services.displayManager.sessionData.desktops}/share:/run/current-system/sw/share";
+  systemd.services.greetd.environment.PATH = lib.mkForce "${pkgs.dbus}/bin:/run/current-system/sw/bin:/run/current-system/sw/sbin";
 
-  # Quickshell desktop shell. River is not one of Dux Shell's optimised
-  # compositors, so Dux runs in its generic "other Wayland compositor"
-  # mode: bar/launcher/notifications/lock/calendar work, but there is no
-  # workspace/tag widget because river has no workspace protocol.
-  programs.dux-shell = {
+  # Niri is the scrollable-tiling compositor. The module also installs the
+  # session file, portals and the graphical-session plumbing.
+  programs.niri = {
+    enable = true;
+    useNautilus = false;
+  };
+
+  # Noctalia is the desktop shell: bar, launcher, clipboard, lock, notifications.
+  programs.noctalia = {
     enable = true;
     systemd.enable = true;
-    systemd.target = "river-session.target";
   };
 
   # KDE Connect works without plasmashell.
   programs.kdeconnect.enable = true;
 
+  # Lightweight GTK file manager. Thunar uses GVfs/udisks2 for removable
+  # media, trash and network browsing.
+  programs.thunar = {
+    enable = true;
+    plugins = [
+      pkgs.thunar-archive-plugin
+      pkgs.thunar-media-tags-plugin
+    ];
+  };
+  services.gvfs.enable = true;
+  services.tumbler.enable = true;
+  xdg.mime.defaultApplications."inode/directory" = "thunar.desktop";
+
   environment.systemPackages = [
-    pkgs.river
-    self.packages.${system}.kwm
-    self.packages.${system}.kwim
     pkgs.grim
     pkgs.slurp
     pkgs.wl-clipboard
     pkgs.brightnessctl
     pkgs.playerctl
     pkgs.kanshi
+    pkgs.swaylock
+    pkgs.xwayland-satellite
     pkgs.bibata-cursors
     pkgs.adwaita-icon-theme
-    pkgs.dux-calendar
   ];
 
   qt.enable = true;
@@ -88,7 +110,7 @@
   programs.seahorse.enable = true;
   security.pam.services.greetd.enableGnomeKeyring = true;
 
-  # Tapir-only home configuration (river, kwm/kwim, DMS/PIM). The shared
+  # Tapir-only home configuration (niri, Noctalia, PIM). The shared
   # users/josh/default.nix is applied to every host.
   home-manager.users.josh.imports = [ ./home.nix ];
 

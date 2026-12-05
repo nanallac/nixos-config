@@ -1,5 +1,4 @@
 {
-  config,
   lib,
   pkgs,
   inputs,
@@ -8,80 +7,90 @@
 
 let
   system = pkgs.stdenv.hostPlatform.system;
-  kwm = inputs.self.packages.${system}.kwm;
-  kwim = inputs.self.packages.${system}.kwim;
 in
 {
-  # Match the compositor's session target. This is also used by Dux Shell in
-  # hosts/tapir/default.nix.
-  wayland.systemd.target = "river-session.target";
+  # Niri uses the standard graphical session target. Noctalia's systemd
+  # service also starts after this target.
+  wayland.systemd.target = "graphical-session.target";
 
-  # Let Home Manager generate ~/.config/river/init and the river-session
-  # systemd target. kwm is managed as a separate user service so it can be
-  # restarted independently of the compositor.
-  wayland.windowManager.river = {
-    enable = true;
-    package = null;
-    xwayland.enable = false;
-    systemd.enable = true;
-    settings = { };
-    extraConfig = "";
-  };
+  # Noctalia display-config plugin: arrangement, modes, scale, rotation and
+  # kanshi-backed saved layouts. Installed as a local plugin source so it is
+  # reproducible from this flake.
+  xdg.dataFile."noctalia/plugins/display-config".source =
+    inputs.self.packages.${system}.noctalia-display-config;
 
-  systemd.user.services.kwm = {
-    Unit = {
-      Description = "kwm river window manager";
-      PartOf = [ "river-session.target" ];
-      After = [ "river-session.target" ];
-    };
-    Service = {
-      ExecStart = "${kwm}/bin/kwm";
-      Restart = "on-failure";
-      RestartSec = "1s";
-      Environment = [
-        "PATH=/etc/profiles/per-user/josh/bin:/run/current-system/sw/bin"
-      ];
-    };
-    Install.WantedBy = [ "river-session.target" ];
-  };
+  xdg.configFile."noctalia/config.toml".text = ''
+    [plugins]
+    enabled = [ "mic92/display-config" ]
 
-  systemd.user.services.kwim = {
-    Unit = {
-      Description = "kwim river input manager";
-      PartOf = [ "river-session.target" ];
-      After = [ "river-session.target" ];
-    };
-    Service = {
-      ExecStart = "${kwim}/bin/kwim";
-      Restart = "on-failure";
-      RestartSec = "1s";
-    };
-    Install.WantedBy = [ "river-session.target" ];
-  };
+    [lockscreen]
+    enabled = true
+    grace_period_seconds = 0
+    lock_before_suspend = true
 
-  # Tap-to-click, tap-drag and natural scrolling for the laptop touchpad.
-  # kwim applies this through river's input-management protocols.
-  xdg.configFile."kwim/config.zon".text = ''
-    .{
-        .libinput_device_rules = .{
-            .{
-                .name = .{ .str = ".*[tT]ouchpad", .regex = true },
-                .tap = .enabled,
-                .drag = .enabled,
-                .natural_scroll = .enabled,
-                .disable_while_typing = .enabled,
-            },
-            .{
-                .tap = .enabled,
-                .drag = .enabled,
-            },
-        },
-    }
+    [idle]
+    behavior_order = [ "lock", "screen-off" ]
+    pre_action_fade_seconds = 2.0
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = true
+    timeout = 300
+
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 360
   '';
+
+  # display-config writes profiles to noctalia.conf; keep the include here.
+  # The file itself is app-managed and created empty on first activation.
+  xdg.configFile."kanshi/config".text = ''
+    include ~/.config/kanshi/noctalia.conf
+  '';
+
+  home.activation.kanshiNoctalia = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p "$HOME/.config/kanshi"
+    if [ ! -e "$HOME/.config/kanshi/noctalia.conf" ]; then
+      run touch "$HOME/.config/kanshi/noctalia.conf"
+    fi
+  '';
+
+  # Kanshi applies the profiles written by display-config at login and on
+  # hotplug.
+  systemd.user.services.kanshi = {
+    Unit = {
+      Description = "kanshi output profile daemon";
+      PartOf = [ "graphical-session.target" ];
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStart = "${pkgs.kanshi}/bin/kanshi";
+      Restart = "on-failure";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
+  # Auto-mount removable media (USB sticks/drives) through udisks2 and show
+  # notifications. The tray icon appears when a device is present.
+  services.udiskie = {
+    enable = true;
+    automount = true;
+    notify = true;
+    tray = "auto";
+  };
+
+  # udiskie and other tray clients wait for tray.target, which Home Manager
+  # defines but does not pull into the session by default.
+  xsession.preferStatusNotifierItems = true;
+  systemd.user.targets.tray.Install.WantedBy = [ "graphical-session.target" ];
+
+  # Niri configuration. The same file can be shared with any niri host.
+  xdg.configFile."niri/config.kdl".source = ../../users/josh/config/niri/config.kdl;
 
   # Lightweight Nextcloud PIM:
   #   vdirsyncer -> CalDAV/CardDAV files
-  #   khal       -> calendar (also read by DMS's calendar widget)
+  #   khal       -> calendar (also read by Noctalia's calendar widget)
   #   khard      -> contacts
   #
   # Store the Nextcloud app password once with:
@@ -90,39 +99,39 @@ in
     [general]
     status_path = "~/.local/share/vdirsyncer/status"
 
-    [pair nextcloud-calendar]
-    a = "nextcloud-calendar"
-    b = "nextcloud-calendar-local"
+    [pair nextcloud_calendar]
+    a = "nextcloud_calendar_remote"
+    b = "nextcloud_calendar_local"
     collections = ["from a", "from b"]
     conflict_resolution = "a wins"
     metadata = ["displayname", "color"]
 
-    [storage nextcloud-calendar]
+    [storage nextcloud_calendar_remote]
     type = "caldav"
     url = "https://cloud.nanall.ac/remote.php/dav/calendars/josh/"
     username = "josh"
     password.fetch = ["command", "secret-tool", "lookup", "service", "nextcloud", "user", "josh"]
 
-    [storage nextcloud-calendar-local]
+    [storage nextcloud_calendar_local]
     type = "filesystem"
     path = "~/.local/share/calendars/"
     fileext = ".ics"
 
     # Nextcloud's default address book is called "contacts". Add more
     # collections here if you use additional address books.
-    [pair nextcloud-contacts]
-    a = "nextcloud-contacts"
-    b = "nextcloud-contacts-local"
+    [pair nextcloud_contacts]
+    a = "nextcloud_contacts_remote"
+    b = "nextcloud_contacts_local"
     collections = ["contacts"]
     conflict_resolution = "a wins"
 
-    [storage nextcloud-contacts]
+    [storage nextcloud_contacts_remote]
     type = "carddav"
     url = "https://cloud.nanall.ac/remote.php/dav/addressbooks/users/josh/"
     username = "josh"
     password.fetch = ["command", "secret-tool", "lookup", "service", "nextcloud", "user", "josh"]
 
-    [storage nextcloud-contacts-local]
+    [storage nextcloud_contacts_local]
     type = "filesystem"
     path = "~/.local/share/contacts/"
     fileext = ".vcf"
@@ -187,8 +196,6 @@ in
   '';
 
   home.packages = [
-    kwm
-    kwim
     pkgs.vdirsyncer
     pkgs.khal
     pkgs.khard

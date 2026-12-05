@@ -115,7 +115,6 @@
           };
 
       packages.x86_64-linux = import ./pkgs {
-        inherit self inputs;
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
       };
     };
