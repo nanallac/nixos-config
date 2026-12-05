@@ -24,6 +24,7 @@
 
       openssh.authorizedKeys.keys = [
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJTkf9WjAcV3S2iHravn1okBw3YK81s/YjGr2kLyh6+j josh@callanan.contact"
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPirHdE6aQYvm4OdGhguk/+xTXfXBHppPz+qIiQ3SrgP josh@tapir"
       ];
     };
 
