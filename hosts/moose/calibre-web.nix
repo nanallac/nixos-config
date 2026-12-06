@@ -16,7 +16,7 @@
     useACMEHost = "nanall.ac";
     locations = {
       "/" = {
-        proxyPass = "http://localhost:${toString config.services.calibre-web.listen.port}";
+        proxyPass = "http://127.0.0.1:${toString config.services.calibre-web.listen.port}";
         proxyWebsockets = true;
 	extraConfig = ''
 	  client_max_body_size 100M;

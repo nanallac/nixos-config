@@ -14,7 +14,7 @@
     useACMEHost = "nanall.ac";
     locations = {
       "/" = {
-        proxyPass = "http://localhost${toString config.services.ntfy-sh.settings.listen-http}";
+        proxyPass = "http://127.0.0.1${toString config.services.ntfy-sh.settings.listen-http}";
         proxyWebsockets = true;
       };
     };

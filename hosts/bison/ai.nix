@@ -41,7 +41,7 @@
         forceSSL = true;
         useACMEHost = "nanall.ac";
         locations."/" = {
-          proxyPass = "http://localhost:${toString config.services.ollama.port}";
+          proxyPass = "http://127.0.0.1:${toString config.services.ollama.port}";
           proxyWebsockets = true;
         };
       };
@@ -49,7 +49,7 @@
         forceSSL = true;
         useACMEHost = "nanall.ac";
         locations."/" = {
-          proxyPass = "http://localhost:8080";
+          proxyPass = "http://127.0.0.1:8080";
           proxyWebsockets = true;
         };
       };

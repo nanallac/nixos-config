@@ -66,7 +66,7 @@
         forceSSL = true;
         useACMEHost = "nanall.ac";
         locations."/" = {
-          proxyPass = "https://localhost:47990";
+          proxyPass = "https://127.0.0.1:47990";
           proxyWebsockets = true;
         };
       };

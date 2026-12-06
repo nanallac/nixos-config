@@ -19,7 +19,7 @@
     useACMEHost = "nanall.ac";
     locations = {
       "/" = {
-        proxyPass = "http://localhost:${toString config.services.scrutiny.settings.web.listen.port}";
+        proxyPass = "http://127.0.0.1:${toString config.services.scrutiny.settings.web.listen.port}";
         proxyWebsockets = true;
       };
     };

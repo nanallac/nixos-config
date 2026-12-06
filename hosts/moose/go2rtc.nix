@@ -69,7 +69,7 @@
       useACMEHost = "nanall.ac";
       locations = {
         "/" = {
-          proxyPass = "http://localhost${config.services.go2rtc.settings.api.listen}";
+          proxyPass = "http://127.0.0.1${config.services.go2rtc.settings.api.listen}";
           proxyWebsockets = true;
         };
       };
