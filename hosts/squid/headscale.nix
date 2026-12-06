@@ -22,11 +22,43 @@ in
         override_local_dns = true;
         magic_dns = false;
         base_domain = "ts.nanall.ac";
-        nameservers.global = [ "100.64.0.4" ];
+        # AdGuard is the primary resolver, but keep a public fallback so
+        # clients can still resolve names if squid/AdGuard is unreachable.
+        nameservers.global = [ "100.64.0.4" "9.9.9.9" ];
         search_domains = [ "ts.nanall.ac" "nanall.ac" ];
+        # Serve the split-horizon service names directly from headscale too,
+        # so they keep resolving even when AdGuard is down.
+        # Keep this list in sync with the AdGuard rewrites in adguard.nix.
         extra_records = [
           { name = "idm.nanall.ac";       type = "A"; value = "175.45.180.229"; }
           { name = "tailscale.nanall.ac"; type = "A"; value = "175.45.180.229"; }
+
+          # moose
+          { name = "moose.nanall.ac";      type = "A"; value = "100.64.0.9"; }
+          { name = "nas.nanall.ac";        type = "A"; value = "100.64.0.9"; }
+          { name = "cloud.nanall.ac";      type = "A"; value = "100.64.0.9"; }
+          { name = "office.nanall.ac";     type = "A"; value = "100.64.0.9"; }
+          { name = "media.nanall.ac";      type = "A"; value = "100.64.0.9"; }
+          { name = "books.nanall.ac";      type = "A"; value = "100.64.0.9"; }
+          { name = "music.nanall.ac";      type = "A"; value = "100.64.0.9"; }
+          { name = "search.nanall.ac";     type = "A"; value = "100.64.0.9"; }
+          { name = "streams.nanall.ac";    type = "A"; value = "100.64.0.9"; }
+          { name = "chores.nanall.ac";     type = "A"; value = "100.64.0.9"; }
+          { name = "mattermost.nanall.ac"; type = "A"; value = "100.64.0.9"; }
+          { name = "forge.nanall.ac";      type = "A"; value = "100.64.0.9"; }
+          { name = "ledger-uat.nanall.ac"; type = "A"; value = "100.64.0.9"; }
+          { name = "ntfy.nanall.ac";       type = "A"; value = "100.64.0.9"; }
+          { name = "disks.nanall.ac";      type = "A"; value = "100.64.0.9"; }
+          { name = "ha.nanall.ac";         type = "A"; value = "100.64.0.9"; }
+          { name = "akita.nanall.ac";      type = "A"; value = "100.64.0.9"; }
+          { name = "otter.nanall.ac";      type = "A"; value = "100.64.0.9"; }
+          { name = "3d.nanall.ac";         type = "A"; value = "100.64.0.9"; }
+          { name = "sprinklers.nanall.ac"; type = "A"; value = "100.64.0.9"; }
+
+          # bison
+          { name = "chat.nanall.ac";       type = "A"; value = "100.64.0.1"; }
+          { name = "sunshine.nanall.ac";   type = "A"; value = "100.64.0.1"; }
+          { name = "ollama.nanall.ac";     type = "A"; value = "100.64.0.1"; }
         ];
 
       };
