@@ -69,6 +69,10 @@
           xcursor-theme "Bibata-Modern-Classic"
           xcursor-size 24
         }
+
+        hotkey-overlay {
+          skip-at-startup
+        }
       '';
     };
     # Mirror the shell's theme, wallpaper and settings on the login screen.
