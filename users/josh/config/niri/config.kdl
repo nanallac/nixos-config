@@ -188,7 +188,9 @@ layout {
 
     // Set gaps around windows in logical pixels.
     gaps 5
-    background-color "transparent"
+    // Use the DMS Material surface colour instead of the default black so
+    // the first frame before the shell draws is not a full-screen flash.
+    background-color "#141218"
 
     // Struts shrink the area occupied by windows, similarly to layer-shell panels.
     // You can think of them as a kind of outer gaps. They are set in logical pixels.

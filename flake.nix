@@ -29,6 +29,21 @@
     impermanence = {
       url = "github:nix-community/impermanence";
     };
+
+    # The Dux flake tracks the 2.2 line, which embeds dux-qt-base and its
+    # QML startup cache. The nixpkgs packages are built against upstream
+    # Quickshell, whose virtual qs:@/ paths prevent Qt's disk cache from
+    # working, so every start re-parses the whole shell.
+    dux-shell = {
+      url = "github:duxlabs-dev/dux-shell";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    dux-greeter = {
+      url = "github:duxlabs-dev/dux-greeter";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.dux-qt-base.follows = "dux-shell/dux-qt-base";
+    };
   };
 
   outputs = { self, nixpkgs, ... }@inputs:

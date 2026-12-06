@@ -117,6 +117,10 @@
       startWithUserSession = "graphical";
     };
 
+    # Start the daemon after the shell has drawn, rather than competing with
+    # DMS's startup for CPU and disk.
+    systemd.user.services.emacs.Unit.After = lib.mkAfter [ "dms.service" ];
+
     home.sessionVariables.EDITOR = "emacsclient -nw --alternate-editor=''";
   };
 
