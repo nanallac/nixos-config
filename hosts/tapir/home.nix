@@ -22,6 +22,7 @@ in
   xdg.configFile."noctalia/config.toml".text = ''
     [plugins]
     enabled = [ "mic92/display-config" ]
+    auto_update = "none"
 
     [lockscreen]
     enabled = true

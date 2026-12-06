@@ -24,6 +24,33 @@
   programs.virt-manager.enable = true;
   users.users.josh.extraGroups = [ "libvirtd" "docker" ];
 
+  # Don't wait for Docker/libvirt during boot. Their sockets remain enabled and
+  # start the services on demand when a client connects.
+  systemd.services.docker.wantedBy = lib.mkForce [ ];
+  systemd.services.libvirtd.wantedBy = lib.mkForce [ ];
+  systemd.services.libvirt-guests.wantedBy = lib.mkForce [ ];
+
+  # The laptop does not need boot to wait for internet connectivity.
+  systemd.services.NetworkManager-wait-online = {
+    enable = false;
+    wantedBy = lib.mkForce [ ];
+  };
+
+  # Don't hold the login session gate behind network.target. Since After= lists
+  # from drop-ins are additive, the empty entry resets the upstream ordering
+  # before the dependencies we actually need are added back.
+  systemd.services.systemd-user-sessions.unitConfig.After = [
+    ""
+    "home.mount"
+    "remote-fs.target"
+    "systemd-journald.socket"
+    "basic.target"
+    "sysinit.target"
+    "nss-user-lookup.target"
+    "system.slice"
+    "home-manager-josh.service"
+  ];
+
   # Login: Noctalia Greeter on greetd. Niri provides the Wayland session.
   services.displayManager.noctalia-greeter = {
     enable = true;
@@ -125,7 +152,10 @@
   hardware.bluetooth.enable = true;
 
   boot.loader = {
-    systemd-boot.enable = true;
+    systemd-boot = {
+      enable = true;
+      configurationLimit = 5;
+    };
     efi.canTouchEfiVariables = true;
   };
 
