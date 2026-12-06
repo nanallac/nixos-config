@@ -15,6 +15,11 @@ pre-auth keys: `headscale preauthkeys create -u 1 --reusable --expiration 720h -
 `sudo tailscale up --login-server=https://tailscale.nanall.ac --ssh --accept-routes`
 if using an exit node add `--exit-node=moose --exit-node-allow-lan-access`
 
+## DNS
+- `lib/tailnet-services.nix` is the single source of truth for split-horizon service names and host addresses.
+- Tailnet: headscale pushes squid's AdGuard (`100.64.0.4`) and moose's AdGuard (`100.64.0.9`), with `9.9.9.9` as a final fallback. Service names are also served as headscale `extra_records`, so they resolve even if both AdGuard instances are down.
+- LAN: point the router/DHCP DNS at moose (`192.168.1.40`). AdGuard on moose serves LAN rewrites; its UI is on `127.0.0.1:3001`.
+
 # backups
 using restic, backing up to backblaze b2.
 ensure b2 bucket `file lifecycle` setting is set to `Keep only the last version of the file` as we let restic manage the retention. reconsider if there is a risk of ransomware attacks?

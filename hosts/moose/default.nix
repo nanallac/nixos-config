@@ -22,6 +22,7 @@
     ./donetick.nix
     ./mattermost.nix
     ./forgejo.nix
+    ./adguard.nix
   ];
 
   nixpkgs.config.allowUnfree = true;
@@ -46,6 +47,7 @@
       "/var/lib/postgresql"
       "/var/lib/fail2ban"
       "/var/lib/acme"
+      "/var/lib/private/AdGuardHome"
     ];
   };
 

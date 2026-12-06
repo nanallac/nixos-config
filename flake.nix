@@ -53,7 +53,10 @@
           mkHost = { hostname, system, users ? [] }:
             nixpkgs.lib.nixosSystem {
               inherit system;
-              specialArgs = { inherit inputs self system; };
+              specialArgs = {
+                inherit inputs self system;
+                tailnetServices = import ./lib/tailnet-services.nix;
+              };
               modules = [
                 inputs.disko.nixosModules.disko
                 inputs.sops-nix.nixosModules.sops
