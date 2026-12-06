@@ -102,6 +102,10 @@
 
   services.postgresql = {
     enable = true;
+    # Pin explicitly: stateVersion 23.05 would otherwise try to keep
+    # PostgreSQL 14, which has been removed from the current nixpkgs.
+    package = pkgs.postgresql_18;
+    initdbArgs = [ "--locale=en_US.UTF-8" "--encoding=UTF8" ];
     ensureDatabases = [ "nextcloud" ];
     ensureUsers = [
       {
@@ -197,10 +201,13 @@
   };
 
   # mount HDD ZFS dataset to the standard Nextcloud Data directory
+  # storage0/nextcloud-data has mountpoint=legacy. The zfsutil option
+  # makes the current mount.zfs helper call `zfs mount`, which refuses
+  # legacy datasets; plain `mount -t zfs` works.
   fileSystems."/keep/var/lib/nextcloud/data" = {
     device = "storage0/nextcloud-data";
     fsType = "zfs";
-    options = [ "zfsutil" ];
+    options = [ "defaults" ];
   };
 
   # we don't want to keep preview images on the HDD so bind mount to an SSD folder
