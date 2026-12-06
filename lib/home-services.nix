@@ -22,7 +22,11 @@ let
   };
 
   services = {
+    # squid
+    "adguard.ts.nanall.ac" = "squid";
+
     # moose
+    "adguard.nanall.ac" = "moose";
     "moose.nanall.ac" = "moose";
     "nas.nanall.ac" = "moose";
     "cloud.nanall.ac" = "moose";
@@ -57,11 +61,14 @@ let
     "tailscale.nanall.ac" = hosts.squid.lan;
   };
 
+  # Services that should only resolve on the tailnet, never to a LAN IP.
+  tailnetOnly = [ "adguard.ts.nanall.ac" ];
+
   byAddress = pick: builtins.mapAttrs (name: host: pick hosts.${host}) services;
 in
 {
-  inherit hosts publicRecords;
+  inherit hosts publicRecords tailnetOnly;
   tailnetRecords = byAddress (h: h.tailnet);
-  lanRecords = byAddress (h: h.lan);
+  lanRecords = builtins.removeAttrs (byAddress (h: h.lan)) tailnetOnly;
   headscaleRecords = publicRecords // byAddress (h: h.tailnet);
 }

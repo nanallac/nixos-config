@@ -16,9 +16,11 @@ pre-auth keys: `headscale preauthkeys create -u 1 --reusable --expiration 720h -
 if using an exit node add `--exit-node=moose --exit-node-allow-lan-access`
 
 ## DNS
-- `lib/tailnet-services.nix` is the single source of truth for split-horizon service names and host addresses.
+- `lib/home-services.nix` is the single source of truth for split-horizon service names and host addresses.
 - Tailnet: headscale pushes squid's AdGuard (`100.64.0.4`) and moose's AdGuard (`100.64.0.9`), with `9.9.9.9` as a final fallback. Service names are also served as headscale `extra_records`, so they resolve even if both AdGuard instances are down.
-- LAN: point the router/DHCP DNS at moose (`192.168.1.40`). AdGuard on moose serves LAN rewrites; its UI is on `127.0.0.1:3001`.
+- LAN: point the router/DHCP DNS at moose (`192.168.1.40`). AdGuard on moose serves LAN rewrites.
+- AdGuard UIs: local/moose at `https://adguard.nanall.ac` (LAN + tailnet only), tailnet/squid at `https://adguard.ts.nanall.ac` (tailnet only). Neither UI is exposed to the public internet.
+- moose's nginx globally allows only loopback, LAN, and tailnet source addresses, so no moose service is reachable from the public internet.
 
 # backups
 using restic, backing up to backblaze b2.

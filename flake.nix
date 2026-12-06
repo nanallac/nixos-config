@@ -55,7 +55,7 @@
               inherit system;
               specialArgs = {
                 inherit inputs self system;
-                tailnetServices = import ./lib/tailnet-services.nix;
+                homeServices = import ./lib/home-services.nix;
               };
               modules = [
                 inputs.disko.nixosModules.disko

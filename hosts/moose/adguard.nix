@@ -1,10 +1,10 @@
-{ lib, tailnetServices, ... }:
+{ lib, homeServices, ... }:
 
 let
   rewrites = lib.mapAttrsToList (domain: answer: {
     enabled = true;
     inherit domain answer;
-  }) tailnetServices.lanRecords;
+  }) homeServices.lanRecords;
 in
 {
   services.adguardhome = {
@@ -16,8 +16,8 @@ in
         # for podman. Bind the loopback, LAN and tailnet addresses instead.
         bind_hosts = [
           "127.0.0.1"
-          tailnetServices.hosts.moose.lan
-          tailnetServices.hosts.moose.tailnet
+          homeServices.hosts.moose.lan
+          homeServices.hosts.moose.tailnet
         ];
         upstream_dns = [ "9.9.9.9" ];
         bootstrap_dns = [ "9.9.9.9" ];
@@ -49,4 +49,13 @@ in
   '';
   networking.firewall.interfaces."tailscale0".allowedUDPPorts = [ 53 ];
   networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 53 ];
+
+  services.nginx.virtualHosts."adguard.nanall.ac" = {
+    forceSSL = true;
+    useACMEHost = "nanall.ac";
+    locations."/" = {
+      proxyPass = "http://127.0.0.1:3001";
+      proxyWebsockets = true;
+    };
+  };
 }

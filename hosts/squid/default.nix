@@ -33,6 +33,16 @@
       };
     };
 
+    certs."ts.nanall.ac" = {
+      domain = "ts.nanall.ac";
+      extraDomainNames = [ "*.ts.nanall.ac" ];
+      dnsProvider = "porkbun";
+      credentialFiles = {
+        "PORKBUN_SECRET_API_KEY_FILE" = config.sops.secrets.porkbun_secret_api_key_file.path;
+        "PORKBUN_API_KEY_FILE" = config.sops.secrets.porkbun_api_key_file.path;
+      };
+    };
+
     certs."callanan.contact" = {
       domain = "callanan.contact";
       extraDomainNames = [ "*.callanan.contact" ];

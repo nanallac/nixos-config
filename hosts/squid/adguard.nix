@@ -1,10 +1,10 @@
-{ lib, tailnetServices, ... }:
+{ lib, homeServices, ... }:
 
 let
   rewrites = lib.mapAttrsToList (domain: answer: {
     enabled = true;
     inherit domain answer;
-  }) tailnetServices.tailnetRecords;
+  }) homeServices.tailnetRecords;
 in
 {
   services.adguardhome = {
@@ -31,4 +31,19 @@ in
 
   networking.firewall.interfaces."tailscale0".allowedUDPPorts = [ 53 ];
   networking.firewall.interfaces."tailscale0".allowedTCPPorts = [ 53 ];
+
+  services.nginx.virtualHosts."adguard.ts.nanall.ac" = {
+    forceSSL = true;
+    useACMEHost = "ts.nanall.ac";
+    locations."/" = {
+      proxyPass = "http://127.0.0.1:3000";
+      proxyWebsockets = true;
+      # The AdGuard UI is tailnet-only.
+      extraConfig = ''
+        allow 100.64.0.0/10;
+        allow fd7a:115c:a1e0::/48;
+        deny all;
+      '';
+    };
+  };
 }

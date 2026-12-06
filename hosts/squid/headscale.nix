@@ -1,4 +1,4 @@
-{ inputs, config, pkgs, lib, tailnetServices, ... }:
+{ inputs, config, pkgs, lib, homeServices, ... }:
 
 let
   domain = "${config.networking.domain}";
@@ -25,8 +25,8 @@ in
         # AdGuard on squid and moose are both resolvers; 9.9.9.9 is the
         # last-resort public fallback.
         nameservers.global = [
-          tailnetServices.hosts.squid.tailnet
-          tailnetServices.hosts.moose.tailnet
+          homeServices.hosts.squid.tailnet
+          homeServices.hosts.moose.tailnet
           "9.9.9.9"
         ];
         search_domains = [ "ts.nanall.ac" "nanall.ac" ];
@@ -36,7 +36,7 @@ in
           inherit name;
           type = "A";
           inherit value;
-        }) tailnetServices.headscaleRecords;
+        }) homeServices.headscaleRecords;
 
       };
       ip_prefixes = [
