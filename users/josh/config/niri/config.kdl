@@ -3,6 +3,9 @@
 
 prefer-no-csd
 
+// Dux-managed input settings load first; the explicit settings below win.
+include optional=true "dms/input.kdl"
+
 input {
     keyboard {
         xkb {
@@ -101,6 +104,9 @@ input {
     // automatically.
     position x=1280 y=0
 }
+
+// Dux-managed layout settings load first; the explicit settings below win.
+include optional=true "dms/layout.kdl"
 
 layout {
     // By default focus ring and border are rendered as a solid background rectangle
@@ -367,6 +373,9 @@ animations {
     // open-fullscreen false
 }
 
+// Dux-managed window rules load before the local rules below.
+include optional=true "dms/windowrules.kdl"
+
 // Here's a useful example. Work around WezTerm's initial configure bug
 // by setting an empty default-column-width.
 window-rule {
@@ -377,6 +386,9 @@ window-rule {
     match app-id=r#"^org\.wezfurlong\.wezterm$"#
     default-column-width {}
 }
+
+// Dux-managed keybinds load first; the local binds below override them.
+include optional=true "dms/binds.kdl"
 
 binds {
     // Keys consist of modifiers separated by + signs, followed by an XKB key name
@@ -393,24 +405,24 @@ binds {
     // shows a list of important hotkeys.
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // Applications and Noctalia.
+    // Applications and Dux.
     Mod+T { spawn "ghostty"; }
     Mod+B { spawn "librewolf"; }
-    Mod+E { spawn "thunar"; }
-    Mod+D { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
-    Mod+Space { spawn "noctalia" "msg" "panel-toggle" "launcher"; }
-    Mod+V { spawn "noctalia" "msg" "panel-toggle" "clipboard"; }
-    Mod+Shift+D { spawn "noctalia" "msg" "settings-toggle"; }
-    Mod+Shift+M { spawn "noctalia" "msg" "panel-toggle" "mic92/display-config:panel"; }
-    Super+Alt+L { spawn "sh" "-c" "noctalia msg session lock || exec swaylock -f"; }
+    Mod+E { spawn "dfiles" "open"; }
+    Mod+D { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Mod+Space { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
+    Mod+V { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
+    Mod+Shift+D { spawn "dms" "ipc" "call" "settings" "focusOrToggle"; }
+    Mod+Shift+M { spawn "dms" "ipc" "call" "settings" "focusOrToggleWith" "displays"; }
+    Super+Alt+L { spawn "dms" "ipc" "call" "lock" "lock"; }
 
-    // Example volume and brightness keys for PipeWire, WirePlumber and sysfs.
-    XF86AudioRaiseVolume { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@"   "0.1+"; }
-    XF86AudioLowerVolume { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@"   "0.1-"; }
-    XF86AudioMute        { spawn "wpctl" "set-mute"   "@DEFAULT_AUDIO_SINK@"   "toggle"; }
-    XF86AudioMicMute     { spawn "wpctl" "set-mute"   "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
-    XF86MonBrightnessUp   { spawn "brightnessctl" "set" "5%+"; }
-    XF86MonBrightnessDown { spawn "brightnessctl" "set" "5%-"; }
+    // Volume and brightness through Dux so the OSDs match the shell.
+    XF86AudioRaiseVolume { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
+    XF86AudioLowerVolume { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
+    XF86AudioMute        { spawn "dms" "ipc" "call" "audio" "mute"; }
+    XF86AudioMicMute     { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    XF86MonBrightnessUp   { spawn "dms" "ipc" "call" "brightness" "increment" "5" ""; }
+    XF86MonBrightnessDown { spawn "dms" "ipc" "call" "brightness" "decrement" "5" ""; }
 
     Mod+O { toggle-overview; }
     Mod+Q { close-window; }
@@ -603,3 +615,20 @@ debug {
     // used to test that we don't break too hard on those systems.
     // emulate-zero-presentation-time
 }
+
+// Dux shell integration. Dux writes these fragments from its Settings UI.
+layer-rule {
+    match namespace="^quickshell$"
+    place-within-backdrop true
+}
+
+layer-rule {
+    match namespace="^dms:blurwallpaper$"
+    place-within-backdrop true
+}
+
+include optional=true "dms/colors.kdl"
+include optional=true "dms/alttab.kdl"
+include optional=true "dms/animations.kdl"
+include optional=true "dms/cursor.kdl"
+include optional=true "dms/outputs.kdl"

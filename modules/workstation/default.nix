@@ -4,7 +4,6 @@
   environment.systemPackages = with pkgs; [
     usbutils
     libnotify
-    file-roller
     zathura
     imv
   ];
@@ -21,12 +20,6 @@
     "image/jpeg" = "imv.desktop";
     "image/webp" = "imv.desktop";
     "image/gif" = "imv.desktop";
-    "application/zip" = "org.gnome.FileRoller.desktop";
-    "application/x-7z-compressed" = "org.gnome.FileRoller.desktop";
-    "application/x-rar-compressed" = "org.gnome.FileRoller.desktop";
-    "application/x-tar" = "org.gnome.FileRoller.desktop";
-    "application/gzip" = "org.gnome.FileRoller.desktop";
-    "application/x-compressed-tar" = "org.gnome.FileRoller.desktop";
   };
 
   programs.localsend = {

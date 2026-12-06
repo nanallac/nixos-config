@@ -51,21 +51,28 @@
     "home-manager-josh.service"
   ];
 
-  # Login: Noctalia Greeter on greetd. Niri provides the Wayland session.
-  services.displayManager.noctalia-greeter = {
+  # Login: Dux Greeter on greetd. Niri provides the Wayland session.
+  services.displayManager.dux-greeter = {
     enable = true;
-    settings = {
-      cursor = {
-        theme = "Bibata-Modern-Classic";
-        size = 24;
-      };
-      keyboard.layout = "us";
-      session.default = "Niri";
+    compositor = {
+      name = "niri";
+      customConfig = ''
+        input {
+          keyboard {
+            xkb {
+              layout "us"
+            }
+          }
+        }
+
+        cursor {
+          xcursor-theme "Bibata-Modern-Classic"
+          xcursor-size 24
+        }
+      '';
     };
-    cursorTheme = {
-      package = pkgs.bibata-cursors;
-      name = "Bibata-Modern-Classic";
-    };
+    # Mirror the shell's theme, wallpaper and settings on the login screen.
+    configHome = "/home/josh";
   };
 
   # The greeter service doesn't inherit the session data path that NixOS
@@ -81,33 +88,59 @@
     useNautilus = false;
   };
 
-  # Noctalia is the desktop shell: bar, launcher, clipboard, lock, notifications.
-  programs.noctalia = {
+  # Dux is the desktop shell: bar, launcher, clipboard, lock, notifications.
+  programs.dux-shell = {
     enable = true;
     systemd.enable = true;
   };
 
+  # Dux Files replaces Thunar and serves the desktop portal file chooser.
+  programs.dux-files = {
+    enable = true;
+    systemd.enable = true;
+    portal.enable = true;
+  };
+
+  # Dux Calendar and Search are part of the Dux desktop suite.
+  programs.dux-calendar = {
+    enable = true;
+    systemd.enable = true;
+  };
+  programs.dux-search.enable = true;
+
   # KDE Connect works without plasmashell.
   programs.kdeconnect.enable = true;
 
-  # Lightweight GTK file manager. Thunar uses GVfs/udisks2 for removable
-  # media, trash and network browsing.
-  programs.thunar = {
-    enable = true;
-    plugins = [
-      pkgs.thunar-archive-plugin
-      pkgs.thunar-media-tags-plugin
-    ];
-  };
+  # Dux Files uses GVfs for network shares, phones and cameras. It replaces
+  # Thunar, its plugins and tumbler.
   services.gvfs.enable = true;
-  services.tumbler.enable = true;
-  xdg.mime.defaultApplications."inode/directory" = "thunar.desktop";
+  xdg.mime.defaultApplications = {
+    "inode/directory" = "dev.duxlabs.files.desktop";
+
+    # Dux Files extracts and creates archives in-process.
+    "application/zip" = "dev.duxlabs.files.desktop";
+    "application/x-tar" = "dev.duxlabs.files.desktop";
+    "application/gzip" = "dev.duxlabs.files.desktop";
+    "application/x-compressed-tar" = "dev.duxlabs.files.desktop";
+    "application/x-bzip2" = "dev.duxlabs.files.desktop";
+    "application/x-bzip2-compressed-tar" = "dev.duxlabs.files.desktop";
+    "application/x-xz" = "dev.duxlabs.files.desktop";
+    "application/x-xz-compressed-tar" = "dev.duxlabs.files.desktop";
+    "application/zstd" = "dev.duxlabs.files.desktop";
+    "application/x-zstd-compressed-tar" = "dev.duxlabs.files.desktop";
+    "application/x-lzma" = "dev.duxlabs.files.desktop";
+    "application/x-lzma-compressed-tar" = "dev.duxlabs.files.desktop";
+    "application/x-7z-compressed" = "dev.duxlabs.files.desktop";
+    "application/vnd.rar" = "dev.duxlabs.files.desktop";
+    "application/x-rar-compressed" = "dev.duxlabs.files.desktop";
+    "application/x-cpio" = "dev.duxlabs.files.desktop";
+  };
+
+  # Prefer the Dux Files backend for open/save dialogs.
+  xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce "dfiles";
 
   environment.systemPackages = [
     pkgs.wl-clipboard
-    pkgs.brightnessctl
-    pkgs.kanshi
-    pkgs.swaylock
     pkgs.xwayland-satellite
     pkgs.bibata-cursors
     pkgs.adwaita-icon-theme
@@ -143,7 +176,7 @@
   programs.seahorse.enable = true;
   security.pam.services.greetd.enableGnomeKeyring = true;
 
-  # Tapir-only home configuration (niri, Noctalia, PIM). The shared
+  # Tapir-only home configuration (niri, Dux, PIM). The shared
   # users/josh/default.nix is applied to every host.
   home-manager.users.josh.imports = [ ./home.nix ];
 

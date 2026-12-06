@@ -1,76 +1,13 @@
 {
   lib,
   pkgs,
-  inputs,
   ...
 }:
 
-let
-  system = pkgs.stdenv.hostPlatform.system;
-in
 {
-  # Niri uses the standard graphical session target. Noctalia's systemd
-  # service also starts after this target.
+  # Niri uses the standard graphical session target. Dux's systemd service
+  # also starts after this target.
   wayland.systemd.target = "graphical-session.target";
-
-  # Noctalia display-config plugin: arrangement, modes, scale, rotation and
-  # kanshi-backed saved layouts. Installed as a local plugin source so it is
-  # reproducible from this flake.
-  xdg.dataFile."noctalia/plugins/display-config".source =
-    inputs.self.packages.${system}.noctalia-display-config;
-
-  xdg.configFile."noctalia/config.toml".text = ''
-    [plugins]
-    enabled = [ "mic92/display-config" ]
-    auto_update = "none"
-
-    [lockscreen]
-    enabled = true
-    grace_period_seconds = 0
-    lock_before_suspend = true
-
-    [idle]
-    behavior_order = [ "lock", "screen-off" ]
-    pre_action_fade_seconds = 2.0
-
-    [idle.behavior.lock]
-    action = "lock"
-    enabled = true
-    timeout = 300
-
-    [idle.behavior.screen-off]
-    action = "screen_off"
-    enabled = true
-    timeout = 360
-  '';
-
-  # display-config writes profiles to noctalia.conf; keep the include here.
-  # The file itself is app-managed and created empty on first activation.
-  xdg.configFile."kanshi/config".text = ''
-    include ~/.config/kanshi/noctalia.conf
-  '';
-
-  home.activation.kanshiNoctalia = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    run mkdir -p "$HOME/.config/kanshi"
-    if [ ! -e "$HOME/.config/kanshi/noctalia.conf" ]; then
-      run touch "$HOME/.config/kanshi/noctalia.conf"
-    fi
-  '';
-
-  # Kanshi applies the profiles written by display-config at login and on
-  # hotplug.
-  systemd.user.services.kanshi = {
-    Unit = {
-      Description = "kanshi output profile daemon";
-      PartOf = [ "graphical-session.target" ];
-      After = [ "graphical-session.target" ];
-    };
-    Service = {
-      ExecStart = "${pkgs.kanshi}/bin/kanshi";
-      Restart = "on-failure";
-    };
-    Install.WantedBy = [ "graphical-session.target" ];
-  };
 
   # Auto-mount removable media (USB sticks/drives) through udisks2 and show
   # notifications. The tray icon appears when a device is present.
@@ -91,7 +28,7 @@ in
 
   # Lightweight Nextcloud PIM:
   #   vdirsyncer -> CalDAV/CardDAV files
-  #   khal       -> calendar (also read by Noctalia's calendar widget)
+  #   khal       -> calendar CLI (Dux Calendar can read this vdir directly)
   #   khard      -> contacts
   #
   # Store the Nextcloud app password once with:
