@@ -22,6 +22,7 @@
     ./donetick.nix
     ./mattermost.nix
     ./forgejo.nix
+    ./paperless.nix
     ./adguard.nix
   ];
 

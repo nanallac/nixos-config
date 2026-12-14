@@ -33,6 +33,7 @@ let
     "office.nanall.ac" = "moose";
     "media.nanall.ac" = "moose";
     "books.nanall.ac" = "moose";
+    "docs.nanall.ac" = "moose";
     "music.nanall.ac" = "moose";
     "search.nanall.ac" = "moose";
     "streams.nanall.ac" = "moose";
