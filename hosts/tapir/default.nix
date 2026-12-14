@@ -17,6 +17,7 @@ in
     inputs.nixos-hardware.nixosModules.lenovo-thinkpad-t14s
     ./hardware-configuration.nix
     ./disk-config.nix
+    ./tailscale-dispatcher.nix
 
     ../../modules/wifi
     ../../modules/workstation
