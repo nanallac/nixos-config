@@ -180,11 +180,15 @@ for name in ("paperless_users", "paperless_staff", "paperless_admins"):
     environmentFile = config.sops.secrets."paperless/backblaze/env".path;
     paths = [ "/keep/var/lib/paperless" ];
     # The search index is rebuilt on demand, logs are transient, and consume
-    # is only a drop directory. Keep the backup to media + metadata + DB dump.
+    # is only a drop directory. superuser-state contains the admin password and
+    # the secret-key file is regenerated on demand, so keep both out of the
+    # backup too.
     exclude = [
       "/keep/var/lib/paperless/index"
       "/keep/var/lib/paperless/log"
       "/keep/var/lib/paperless/consume"
+      "/keep/var/lib/paperless/superuser-state"
+      "/keep/var/lib/paperless/nixos-paperless-secret-key.env"
     ];
     backupPrepareCommand = ''
       set -euo pipefail
