@@ -154,6 +154,7 @@ for name in ("paperless_users", "paperless_staff", "paperless_admins"):
     "d /keep/var/lib/paperless/index 0750 paperless paperless -"
     "d /keep/var/lib/paperless/media 0750 paperless paperless -"
     "d /keep/var/lib/paperless/consume 0750 paperless paperless -"
+    "d /keep/var/lib/paperless/backup 0750 paperless paperless -"
   ];
 
   # The module's tmpfiles rule creates this too, but tmpfiles can run before
@@ -164,31 +165,50 @@ for name in ("paperless_users", "paperless_staff", "paperless_admins"):
     ${pkgs.coreutils}/bin/install -d -m 0750 /var/lib/paperless/index
   '';
 
-  # Backups (uncomment after creating the paperless/backblaze secrets):
-  #
-  # sops.secrets = {
-  #   "paperless/backblaze/env" = {};
-  #   "paperless/backblaze/repo" = {};
-  #   "paperless/restic" = {};
-  # };
-  #
-  # services.restic.backups.docs-nanall-ac = {
-  #   initialize = true;
-  #   passwordFile = config.sops.secrets."paperless/restic".path;
-  #   repositoryFile = config.sops.secrets."paperless/backblaze/repo".path;
-  #   environmentFile = config.sops.secrets."paperless/backblaze/env".path;
-  #   paths = [ "/keep/var/lib/paperless" ];
-  #   backupPrepareCommand = "systemctl stop paperless-consumer paperless-scheduler paperless-task-queue paperless-web";
-  #   backupCleanupCommand = "systemctl start paperless-scheduler";
-  #   timerConfig = {
-  #     OnCalendar = "02:00";
-  #     Persistent = true;
-  #     RandomizedDelaySec = "1h";
-  #   };
-  #   pruneOpts = [
-  #     "--keep-daily 3"
-  #     "--keep-weekly 2"
-  #     "--keep-yearly 1"
-  #   ];
-  # };
+  # Backups
+
+  sops.secrets = {
+    "paperless/backblaze/env" = {};
+    "paperless/backblaze/repo" = {};
+    "paperless/restic" = {};
+  };
+
+  services.restic.backups.docs-nanall-ac = {
+    initialize = true;
+    passwordFile = config.sops.secrets."paperless/restic".path;
+    repositoryFile = config.sops.secrets."paperless/backblaze/repo".path;
+    environmentFile = config.sops.secrets."paperless/backblaze/env".path;
+    paths = [ "/keep/var/lib/paperless" ];
+    # The search index is rebuilt on demand, logs are transient, and consume
+    # is only a drop directory. Keep the backup to media + metadata + DB dump.
+    exclude = [
+      "/keep/var/lib/paperless/index"
+      "/keep/var/lib/paperless/log"
+      "/keep/var/lib/paperless/consume"
+    ];
+    backupPrepareCommand = ''
+      set -euo pipefail
+      umask 0077
+      systemctl stop paperless-consumer paperless-scheduler paperless-task-queue paperless-web
+      ${pkgs.coreutils}/bin/install -d -o paperless -g paperless -m 0750 /var/lib/paperless/backup
+      ${pkgs.util-linux}/bin/runuser -u paperless -- \
+        ${config.services.postgresql.package}/bin/pg_dump --clean --if-exists paperless \
+        -f /var/lib/paperless/backup/paperless-$(date +%F).sql
+    '';
+    backupCleanupCommand = ''
+      ${pkgs.findutils}/bin/find /var/lib/paperless/backup -type f \
+        -name 'paperless-*.sql' -mtime +3 -delete || true
+      systemctl start paperless-scheduler
+    '';
+    timerConfig = {
+      OnCalendar = "02:00";
+      Persistent = true;
+      RandomizedDelaySec = "1h";
+    };
+    pruneOpts = [
+      "--keep-daily 3"
+      "--keep-weekly 2"
+      "--keep-yearly 1"
+    ];
+  };
 }
