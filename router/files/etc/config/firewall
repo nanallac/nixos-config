@@ -1,0 +1,274 @@
+
+config defaults
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	option synflood_protect '1'
+
+config zone
+	option name 'lan'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'ACCEPT'
+	list network 'lan'
+
+config zone
+	option name 'wan'
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	option masq '1'
+	option mtu_fix '1'
+	list network 'wan'
+
+config forwarding
+	option src 'lan'
+	option dest 'wan'
+
+config rule
+	list src_ip '192.168.30.202'
+	option target 'ACCEPT'
+	option dest 'wan'
+	option name 'Allow OpenSprinkler WAN'
+	list proto 'tcp'
+	option src '*'
+
+config rule
+	list proto 'udp'
+	option src_port '5353'
+	list dest_ip '224.0.0.251'
+	option dest_port '5353'
+	option target 'ACCEPT'
+	option src 'iot'
+	option name 'Allow-IOT-mDNS'
+
+config rule
+	option name 'Allow-DHCP-Renew'
+	option src 'wan'
+	option proto 'udp'
+	option dest_port '68'
+	option target 'ACCEPT'
+	option family 'ipv4'
+
+config rule
+	option name 'Allow-Ping'
+	option src 'wan'
+	option proto 'icmp'
+	option icmp_type 'echo-request'
+	option family 'ipv4'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-IGMP'
+	option src 'wan'
+	option proto 'igmp'
+	option family 'ipv4'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-DHCPv6'
+	option src 'wan'
+	option proto 'udp'
+	option dest_port '546'
+	option family 'ipv6'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-MLD'
+	option src 'wan'
+	option proto 'icmp'
+	option src_ip 'fe80::/10'
+	list icmp_type '130/0'
+	list icmp_type '131/0'
+	list icmp_type '132/0'
+	list icmp_type '143/0'
+	option family 'ipv6'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-ICMPv6-Input'
+	option src 'wan'
+	option proto 'icmp'
+	list icmp_type 'echo-request'
+	list icmp_type 'echo-reply'
+	list icmp_type 'destination-unreachable'
+	list icmp_type 'packet-too-big'
+	list icmp_type 'time-exceeded'
+	list icmp_type 'bad-header'
+	list icmp_type 'unknown-header-type'
+	list icmp_type 'router-solicitation'
+	list icmp_type 'neighbour-solicitation'
+	list icmp_type 'router-advertisement'
+	list icmp_type 'neighbour-advertisement'
+	option limit '1000/sec'
+	option family 'ipv6'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-ICMPv6-Forward'
+	option src 'wan'
+	option dest '*'
+	option proto 'icmp'
+	list icmp_type 'echo-request'
+	list icmp_type 'echo-reply'
+	list icmp_type 'destination-unreachable'
+	list icmp_type 'packet-too-big'
+	list icmp_type 'time-exceeded'
+	list icmp_type 'bad-header'
+	list icmp_type 'unknown-header-type'
+	option limit '1000/sec'
+	option family 'ipv6'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-IPSec-ESP'
+	option src 'wan'
+	option dest 'lan'
+	option proto 'esp'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-ISAKMP'
+	option src 'wan'
+	option dest 'lan'
+	option dest_port '500'
+	option proto 'udp'
+	option target 'ACCEPT'
+
+config zone
+	option name 'iot'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	list network 'iot'
+
+config zone
+	option name 'guest'
+	option input 'REJECT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	list network 'guest'
+
+config forwarding
+	option src 'guest'
+	option dest 'wan'
+
+config zone
+	option name 'cam'
+	option input 'ACCEPT'
+	option output 'ACCEPT'
+	option forward 'REJECT'
+	list network 'cam'
+
+config forwarding
+	option src 'lan'
+	option dest 'cam'
+
+config forwarding
+	option src 'lan'
+	option dest 'iot'
+
+config rule
+	option name 'iot mqtt'
+	option src 'iot'
+	option dest 'lan'
+	option dest_port '1883'
+	option target 'ACCEPT'
+	list dest_ip '192.168.1.186'
+	list dest_ip '192.168.1.40'
+
+config redirect
+	option target 'DNAT'
+	option src 'lan'
+	option src_dport '53'
+	option proto 'tcp udp'
+	option name 'Intercept-DNS'
+	option src_ip '!192.168.1.40'
+
+config nat
+	option name 'Masquerade DNS'
+	list proto 'tcp'
+	list proto 'udp'
+	option src '*'
+	option src_port '!5353'
+	option dest_port '53'
+	option target 'MASQUERADE'
+	option enabled '0'
+	option dest_ip '192.168.1.1'
+
+config rule 'dot_fwd'
+	option name 'Deny-DoT'
+	option src 'lan'
+	option dest 'wan'
+	option dest_port '853'
+	option proto 'tcp udp'
+	option target 'REJECT'
+
+config rule
+	option target 'ACCEPT'
+	option dest 'lan'
+	option proto 'tcp udp'
+	option dest_port '5140'
+	option name 'ACCEPT-LOG-DEVICE-LAN'
+
+config rule
+	option name 'Allow-NTP-LAN'
+	option src 'lan'
+	option dest_port '123'
+	option proto 'udp'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-NTP-CAM'
+	option src 'cam'
+	option dest_port '123'
+	option proto 'udp'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow-NTP-IOT'
+	option src 'iot'
+	option dest_port '123'
+	option target 'ACCEPT'
+	list proto 'tcp'
+	list proto 'udp'
+
+config rule
+	option name 'Allow-NTP-Guest'
+	option src 'guest'
+	option dest_port '123'
+	option proto 'udp'
+	option target 'ACCEPT'
+
+config rule
+	option name 'Allow OpenSprinkler MQTT'
+	option src 'iot'
+	list src_ip '192.168.30.202'
+	option dest 'lan'
+	list dest_ip '192.168.1.40'
+	option dest_port '1883'
+	option target 'ACCEPT'
+	list proto 'tcp'
+
+config rule
+	option name 'Allow OpenSprinkler DNS'
+	option src 'iot'
+	list src_ip '192.168.30.202'
+	option dest_port '53'
+	option target 'ACCEPT'
+	option dest 'wan'
+
+config rule
+	option name 'Allow Frameo Internet'
+	list src_ip '192.168.30.122'
+	option dest 'wan'
+	option target 'ACCEPT'
+	option src 'iot'
+
+config rule
+	option name 'Allow-LAN-To-IoT-IPv6'
+	option src 'lan'
+	option dest 'iot'
+	option family 'ipv6'
+	option proto 'all'
+	option target 'ACCEPT'

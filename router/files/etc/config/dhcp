@@ -1,0 +1,152 @@
+
+config dnsmasq
+	option domainneeded '1'
+	option localise_queries '1'
+	option expandhosts '1'
+	option authoritative '1'
+	option readethers '1'
+	option leasefile '/tmp/dhcp.leases'
+	option localservice '1'
+	option ednspacket_max '1232'
+	option rebind_protection '0'
+	option noresolv '1'
+	option local '/local/'
+	option domain 'local'
+	list server '192.168.1.40'
+	list server '9.9.9.9'
+	list server '/nanall.ac/192.168.1.40'
+	option allservers '1'
+	option cachesize '4096'
+
+config dhcp 'lan'
+	option interface 'lan'
+	option start '100'
+	option limit '150'
+	option leasetime '12h'
+	option dhcpv4 'server'
+	option dhcpv6 'server'
+	option ra 'server'
+	list dhcp_option '6,192.168.1.1'
+	list dhcp_option '3,192.168.1.1'
+
+config dhcp 'wan'
+	option interface 'wan'
+	option ignore '1'
+
+config odhcpd 'odhcpd'
+	option maindhcp '0'
+	option leasefile '/tmp/hosts/odhcpd'
+	option leasetrigger '/usr/sbin/odhcpd-update'
+	option loglevel '4'
+
+config host
+	option name 'moose'
+	option mac '00:E2:69:72:EC:98'
+	option ip '192.168.1.40'
+
+config dhcp 'cam'
+	option interface 'cam'
+	option start '100'
+	option limit '150'
+	option leasetime '12h'
+
+config host
+	option name 'nixos'
+	option ip '192.168.1.112'
+	option mac 'DC:A6:32:A1:52:07'
+
+config dhcp 'iot'
+	option interface 'iot'
+	option start '100'
+	option limit '150'
+	option leasetime '12h'
+	list dhcp_option '6,192.168.1.1'
+	option dhcpv6 'server'
+	option ra 'server'
+	list ra_flags 'managed-config'
+	list ra_flags 'other-config'
+
+config host
+	option name 'lounge-room-lamp'
+	option ip '192.168.30.120'
+	option mac 'D8:BC:38:B4:5B:AD'
+
+config host
+	option name 'living-room-light'
+	option ip '192.168.30.226'
+	option mac 'D8:BC:38:B4:5F:53'
+
+config host
+	option name 'bison'
+	option ip '192.168.1.233'
+	option mac '00:D8:61:D3:46:A9'
+
+config host
+	option name 'finch'
+	option ip '192.168.1.171'
+	option mac 'E4:5F:01:75:8E:4A'
+
+config host
+	option name 'OpenSprinkler'
+	option dns '1'
+	option mac 'AC:0B:FB:F7:58:2B'
+	option ip '192.168.30.202'
+
+config host
+	option name 'mainsail'
+	option ip '192.168.1.178'
+	option mac 'E4:5F:01:A8:BC:7C'
+
+config host
+	option name 'Backyard'
+	option ip '192.168.40.236'
+	option mac 'EC:71:DB:F0:BF:3F'
+
+config host
+	option name 'Front'
+	option ip '192.168.40.221'
+	option mac 'EC:71:DB:78:5B:94'
+
+config host
+	option name 'tasmota-0E98A1-6305'
+	option ip '192.168.30.110'
+	option mac 'D4:8C:49:0E:98:A1'
+
+config host
+	option name 'tasmota-0EB56F-5487'
+	option ip '192.168.30.131'
+	option mac 'D4:8C:49:0E:B5:6F'
+
+config host
+	option name 'tasmota-68683A-2106'
+	option ip '192.168.30.233'
+	option mac 'E8:DB:84:68:68:3A'
+
+config host
+	option name 'tasmota-0E9A84-6788'
+	option ip '192.168.30.179'
+	option mac 'D4:8C:49:0E:9A:84'
+
+config host
+	option name 'tasmota-67B89E-6302'
+	option ip '192.168.30.248'
+	option mac 'E8:DB:84:67:B8:9E'
+
+config host
+	option name 'tasmota-0E8B7A-2938'
+	option ip '192.168.30.184'
+	option mac 'D4:8C:49:0E:8B:7A'
+
+config host
+	option name 'android-b3fec750911abbb2'
+	option ip '192.168.30.122'
+	option mac '80:74:84:6E:99:65'
+
+config host
+	option name 'athom-3gang-switch-89befa'
+	option ip '192.168.30.234'
+	option mac 'D8:BC:38:89:BE:FA'
+
+config host
+	option ip '192.168.1.230'
+	option mac 'BC:24:11:C9:56:E5'

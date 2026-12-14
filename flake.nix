@@ -30,6 +30,11 @@
       url = "github:nix-community/impermanence";
     };
 
+    openwrt-imagebuilder = {
+      url = "github:astro/nix-openwrt-imagebuilder";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # The Dux flake tracks the 2.2 line, which embeds dux-qt-base and its
     # QML startup cache. The nixpkgs packages are built against upstream
     # Quickshell, whose virtual qs:@/ paths prevent Qt's disk cache from
@@ -132,8 +137,18 @@
             '';
           };
 
-      packages.x86_64-linux = import ./pkgs {
-        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      packages.x86_64-linux =
+        (import ./pkgs {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        })
+        // (import ./router {
+          pkgs = nixpkgs.legacyPackages.x86_64-linux;
+          inherit (inputs) openwrt-imagebuilder;
+        });
+
+      apps.x86_64-linux.router-image = {
+        type = "app";
+        program = "${self.packages.x86_64-linux.router-image-builder}/bin/router-image";
       };
     };
 }

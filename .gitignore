@@ -5,3 +5,4 @@ emacs/.emacs.desktop
 .emacs_history
 /.direnv/
 /.envrc
+/router-image.img.gz

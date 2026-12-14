@@ -1,0 +1,112 @@
+
+config interface 'loopback'
+	option device 'lo'
+	option proto 'static'
+	option ipaddr '127.0.0.1'
+	option netmask '255.0.0.0'
+
+config globals 'globals'
+	option ula_prefix 'fd93:aa52:edd6::/48'
+	option packet_steering '1'
+
+config device
+	option name 'br-lan'
+	option type 'bridge'
+	list ports 'eth1'
+	option ipv6 '1'
+
+config device
+	option name 'eth1'
+	option macaddr '82:34:28:78:e6:18'
+	option ipv6 '1'
+
+config interface 'lan'
+	option proto 'static'
+	option ipaddr '192.168.1.1'
+	option netmask '255.255.255.0'
+	option device 'br-lan.1'
+	option delegate '0'
+	option ip6assign '64'
+
+config device
+	option name 'eth0'
+	option macaddr '80:34:28:78:e6:18'
+	option ipv6 '0'
+
+config interface 'wan'
+	option device 'eth0'
+	option proto 'dhcp'
+	option delegate '0'
+	option peerdns '0'
+	list dns '192.168.1.1'
+	list dns '9.9.9.9'
+
+config device
+	option type '8021q'
+	option ifname 'br-lan'
+	option vid '1'
+	option name 'br-lan.1'
+	option ipv6 '1'
+
+config bridge-vlan
+	option device 'br-lan'
+	option vlan '1'
+	list ports 'eth1:u*'
+
+config device
+	option type '8021q'
+	option ifname 'br-lan'
+	option vid '20'
+	option name 'br-lan.20'
+	option ipv6 '0'
+
+config device
+	option type '8021q'
+	option ifname 'br-lan'
+	option vid '30'
+	option name 'br-lan.30'
+	option ipv6 '1'
+
+config device
+	option type '8021q'
+	option ifname 'br-lan'
+	option vid '40'
+	option name 'br-lan.40'
+	option ipv6 '0'
+
+config bridge-vlan
+	option device 'br-lan'
+	option vlan '20'
+	list ports 'eth1:t'
+
+config bridge-vlan
+	option device 'br-lan'
+	option vlan '30'
+	list ports 'eth1:t'
+
+config bridge-vlan
+	option device 'br-lan'
+	option vlan '40'
+	list ports 'eth1:t'
+
+config interface 'guest'
+	option proto 'static'
+	option device 'br-lan.20'
+	option ipaddr '192.168.20.1'
+	option netmask '255.255.255.0'
+	option delegate '0'
+
+config interface 'iot'
+	option proto 'static'
+	option device 'br-lan.30'
+	option ipaddr '192.168.30.1'
+	option netmask '255.255.255.0'
+	option delegate '0'
+	option ip6assign '64'
+
+config interface 'cam'
+	option proto 'static'
+	option device 'br-lan.40'
+	option ipaddr '192.168.40.1'
+	option netmask '255.255.255.0'
+	option delegate '0'

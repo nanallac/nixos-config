@@ -1,0 +1,49 @@
+#!/bin/sh
+# First-boot installer for secrets baked into the image by router/build.sh.
+# Runs once via /etc/uci-defaults and is deleted on success.
+
+SECRETS=/etc/router-secrets
+[ -d "$SECRETS" ] || exit 0
+
+mkdir -p /etc/dropbear
+chmod 700 /etc/dropbear
+
+if [ -s "$SECRETS/root_password_hash" ]; then
+	hash="$(tr -d '\n' < "$SECRETS/root_password_hash")"
+	[ -n "$hash" ] && sed -i "s|^root:[^:]*:|root:${hash}:|" /etc/shadow
+fi
+
+if [ -s "$SECRETS/authorized_keys" ]; then
+	cp "$SECRETS/authorized_keys" /etc/dropbear/authorized_keys
+	chown root:root /etc/dropbear/authorized_keys
+	chmod 600 /etc/dropbear/authorized_keys
+fi
+
+for key in dropbear_ed25519_host_key dropbear_rsa_host_key; do
+	if [ -s "$SECRETS/$key" ]; then
+		cp "$SECRETS/$key" "/etc/dropbear/$key"
+		chown root:root "/etc/dropbear/$key"
+		chmod 600 "/etc/dropbear/$key"
+	fi
+done
+
+if [ -s "$SECRETS/uhttpd_key" ]; then
+	cp "$SECRETS/uhttpd_key" /etc/uhttpd.key
+	chown root:root /etc/uhttpd.key
+	chmod 600 /etc/uhttpd.key
+fi
+
+if [ -s "$SECRETS/uhttpd_crt" ]; then
+	cp "$SECRETS/uhttpd_crt" /etc/uhttpd.crt
+	chown root:root /etc/uhttpd.crt
+	chmod 644 /etc/uhttpd.crt
+fi
+
+chmod 600 /etc/shadow
+rm -rf "$SECRETS"
+
+[ -x /etc/init.d/sqm ] && /etc/init.d/sqm enable
+[ -x /etc/init.d/banip ] && /etc/init.d/banip enable
+uci commit
+
+exit 0
