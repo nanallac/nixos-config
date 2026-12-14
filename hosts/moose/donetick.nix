@@ -27,6 +27,8 @@
       DT_JWT_SECRET=${config.sops.placeholder."donetick/jwt_secret"}
       DT_OAUTH2_CLIENT_SECRET=${config.sops.placeholder."donetick/oauth2_client_secret"}
     '';
+    # Pick up rotated secrets instead of keeping the old environment.
+    restartUnits = [ "podman-donetick.service" ];
   };
 
   virtualisation.oci-containers.backend = "podman";
@@ -94,15 +96,25 @@
     directories = [
       {
         directory = "/var/lib/donetick";
-        user = "root" ;
+        user = "root";
         group = "root";
         mode = "0750";
       }
     ];
   };
 
-  # prevent container coming up into impermanence binds exist
-  systemd.services.podman-donetick.unitConfig.RequiresMountsFor = "/var/lib/donetick";
+  systemd.services.podman-donetick = {
+    # The container must not start before the impermanence bind mount exists.
+    unitConfig.RequiresMountsFor = "/var/lib/donetick";
+
+    # tmpfiles-resetup also runs during switch-to-configuration, but only after
+    # services have been (re)started. Create the volume directories here so a
+    # switch cannot start the container against an empty mountpoint
+    # ("Error: statfs /var/lib/donetick/data: no such file or directory").
+    preStart = ''
+      install -d -m 0750 /var/lib/donetick/data /var/lib/donetick/config
+    '';
+  };
 
   services.nginx.virtualHosts."chores.nanall.ac" = {
     forceSSL = true;
