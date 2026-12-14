@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 
 let
   domain = "nanall.ac";
@@ -151,9 +151,18 @@ for name in ("paperless_users", "paperless_staff", "paperless_admins"):
 
   systemd.tmpfiles.rules = [
     "d /keep/var/lib/paperless 0750 paperless paperless -"
+    "d /keep/var/lib/paperless/index 0750 paperless paperless -"
     "d /keep/var/lib/paperless/media 0750 paperless paperless -"
     "d /keep/var/lib/paperless/consume 0750 paperless paperless -"
   ];
+
+  # The module's tmpfiles rule creates this too, but tmpfiles can run before
+  # the impermanence bind mount is in place, leaving the persistent directory
+  # without an index and making every scheduler start fail.  Create it inside
+  # the service's mount namespace before migrations/reindexing run.
+  systemd.services.paperless-scheduler.preStart = lib.mkBefore ''
+    ${pkgs.coreutils}/bin/install -d -m 0750 /var/lib/paperless/index
+  '';
 
   # Backups (uncomment after creating the paperless/backblaze secrets):
   #
