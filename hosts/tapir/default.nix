@@ -18,6 +18,7 @@ in
     ./hardware-configuration.nix
     ./disk-config.nix
     ./tailscale-dispatcher.nix
+    ./touchpad.nix
 
     ../../modules/wifi
     ../../modules/workstation
