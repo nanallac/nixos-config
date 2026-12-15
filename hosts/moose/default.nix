@@ -24,6 +24,7 @@
     ./forgejo.nix
     ./paperless.nix
     ./adguard.nix
+    ./monitoring.nix
   ];
 
   nixpkgs.config.allowUnfree = true;

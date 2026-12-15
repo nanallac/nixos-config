@@ -6,6 +6,7 @@
     ./headscale.nix
     ./adguard.nix
     ./kanidm.nix
+    ./monitoring.nix
   ];
 
   # ACME certificates

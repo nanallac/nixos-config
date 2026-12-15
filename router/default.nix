@@ -21,6 +21,9 @@ let
       "luci-app-opkg"
       "avahi-dbus-daemon"
       "umdns"
+      "prometheus-node-exporter-lua"
+      "prometheus-node-exporter-lua-nat_traffic"
+      "prometheus-node-exporter-lua-ethtool"
     ];
     # router/build.sh sets ROUTER_FILES to a temp tree containing the sops
     # secrets. Without it, this builds a static-only image with no SSH keys.

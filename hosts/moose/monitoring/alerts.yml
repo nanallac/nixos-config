@@ -1,0 +1,65 @@
+groups:
+  - name: homelab
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} target {{ $labels.instance }} is down"
+          description: "Prometheus has been unable to scrape {{ $labels.instance }} ({{ $labels.job }}) for 3 minutes."
+
+      - alert: FilesystemAlmostFull
+        expr: 100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay|squashfs|ramfs"}) > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Filesystem almost full on {{ $labels.instance }}"
+          description: "{{ $labels.mountpoint }} on {{ $labels.instance }} is {{ printf \"%.1f\" $value }}% full."
+
+      - alert: MemoryLow
+        expr: 100 * node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Memory running low on {{ $labels.instance }}"
+          description: "{{ $labels.instance }} has less than 10% available memory ({{ printf \"%.1f\" $value }}% free)."
+
+      - alert: ZpoolUnhealthy
+        expr: homelab_zpool_healthy == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "ZFS pool {{ $labels.zpool }} is unhealthy on {{ $labels.instance }}"
+          description: "ZFS pool {{ $labels.zpool }} on {{ $labels.instance }} is not ONLINE. Check `zpool status`."
+
+      - alert: ZpoolAlmostFull
+        expr: 100 * homelab_zpool_alloc_bytes / homelab_zpool_size_bytes > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "ZFS pool {{ $labels.zpool }} almost full on {{ $labels.instance }}"
+          description: "ZFS pool {{ $labels.zpool }} on {{ $labels.instance }} is {{ printf \"%.1f\" $value }}% allocated."
+
+      - alert: PveGuestDown
+        expr: pve_up{id=~"qemu/.*|lxc/.*"} == 0
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Proxmox guest {{ $labels.id }} is not running on {{ $labels.instance }}"
+          description: "Guest {{ $labels.id }} on {{ $labels.instance }} has not been running for 5 minutes."
+
+      - alert: PveStorageAlmostFull
+        expr: 100 * pve_disk_usage_bytes{id=~"storage/.*"} / pve_disk_size_bytes{id=~"storage/.*"} > 85
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Proxmox storage almost full on {{ $labels.instance }}"
+          description: "{{ $labels.id }} on {{ $labels.instance }} is {{ printf \"%.1f\" $value }}% full."

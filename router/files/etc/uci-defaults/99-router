@@ -44,6 +44,7 @@ rm -rf "$SECRETS"
 
 [ -x /etc/init.d/sqm ] && /etc/init.d/sqm enable
 [ -x /etc/init.d/banip ] && /etc/init.d/banip enable
+[ -x /etc/init.d/prometheus-node-exporter-lua ] && /etc/init.d/prometheus-node-exporter-lua enable
 uci commit
 
 exit 0

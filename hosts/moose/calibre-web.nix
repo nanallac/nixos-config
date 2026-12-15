@@ -3,6 +3,8 @@
 {
   services.calibre-web = {
     enable = true;
+    # nginx proxies to 127.0.0.1; the module defaults to IPv6 loopback ::1.
+    listen.ip = "127.0.0.1";
     options = {
       calibreLibrary = "/var/lib/calibre-web/library/";
       enableBookConversion = true;

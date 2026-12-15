@@ -24,9 +24,12 @@ let
   services = {
     # squid
     "adguard.ts.nanall.ac" = "squid";
+    "status.ts.nanall.ac" = "squid";
 
     # moose
     "adguard.nanall.ac" = "moose";
+    "metrics.nanall.ac" = "moose";
+    "status.nanall.ac" = "moose";
     "moose.nanall.ac" = "moose";
     "nas.nanall.ac" = "moose";
     "cloud.nanall.ac" = "moose";
@@ -63,7 +66,7 @@ let
   };
 
   # Services that should only resolve on the tailnet, never to a LAN IP.
-  tailnetOnly = [ "adguard.ts.nanall.ac" ];
+  tailnetOnly = [ "adguard.ts.nanall.ac" "status.ts.nanall.ac" ];
 
   byAddress = pick: builtins.mapAttrs (name: host: pick hosts.${host}) services;
 in
