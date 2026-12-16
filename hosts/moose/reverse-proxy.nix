@@ -13,12 +13,19 @@ in
         proxyWebsockets = true;
       };
     };
-    "ha.${domain}" = {
+    "home.${domain}" = {
       forceSSL = true;
       useACMEHost = domain;
       locations."/" = {
         proxyPass = "http://192.168.1.186:8123";
         proxyWebsockets = true;
+      };
+    };
+    "ha.${domain}" = {
+      forceSSL = true;
+      useACMEHost = domain;
+      locations."/" = {
+        return = "301 https://home.${domain}$request_uri";
       };
     };
     "akita.${domain}" = {

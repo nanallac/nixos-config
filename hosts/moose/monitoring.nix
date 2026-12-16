@@ -132,7 +132,7 @@ let
     (mkEndpoint {
       name = "ha-proxy";
       group = "apps";
-      url = "https://ha.nanall.ac/";
+      url = "https://home.nanall.ac/";
     })
   ];
 

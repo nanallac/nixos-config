@@ -47,6 +47,7 @@ let
     "ntfy.nanall.ac" = "moose";
     "disks.nanall.ac" = "moose";
     "ha.nanall.ac" = "moose";
+    "home.nanall.ac" = "moose";
     "akita.nanall.ac" = "moose";
     "otter.nanall.ac" = "moose";
     "3d.nanall.ac" = "moose";
