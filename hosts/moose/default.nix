@@ -12,6 +12,7 @@
     ./reverse-proxy.nix
     ./mqtt.nix
     ./nextcloud.nix
+    ./immich.nix
     ./music-assistant.nix
     ./scrutiny.nix
     ./go2rtc.nix

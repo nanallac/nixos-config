@@ -173,6 +173,18 @@
               dedup = "off";
             };
           };
+          "immich" = {
+            type = "zfs_fs";
+            mountpoint = "/mnt/storage0/immich";
+            options = {
+              compression = "lz4";
+              atime = "off";
+              xattr = "sa";
+              acltype = "posixacl";
+              recordsize = "128K";
+              dedup = "off";
+            };
+          };
         };
       };
     };

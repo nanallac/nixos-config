@@ -33,6 +33,7 @@ let
     "moose.nanall.ac" = "moose";
     "nas.nanall.ac" = "moose";
     "cloud.nanall.ac" = "moose";
+    "photos.nanall.ac" = "moose";
     "office.nanall.ac" = "moose";
     "media.nanall.ac" = "moose";
     "books.nanall.ac" = "moose";
