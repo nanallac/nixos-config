@@ -122,7 +122,15 @@ let
   '';
 in
 {
-  imports = [ ../../modules/monitoring/node-exporter.nix ];
+  imports = [
+    ../../modules/monitoring/node-exporter.nix
+    ../../modules/monitoring/backup-notify.nix
+  ];
+
+  homelab.backupNotifications = {
+    enable = true;
+    ntfyUrl = ntfyUrl;
+  };
 
   # Kanidm OAuth2 setup for Grafana (run as a Kanidm admin, then paste the
   # basic secret into secrets/secrets.yaml -> monitoring/grafana_oauth_client_secret):

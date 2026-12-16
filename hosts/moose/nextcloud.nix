@@ -132,6 +132,10 @@
     pkgs.perl
   ];
 
+  homelab.backupNotifications.extraUnits = [
+    "nextcloud-postgresql-backup.service"
+  ];
+
   systemd.services = {
     nextcloud-setup = {
       requires = [ "postgresql.service" "var-lib-nextcloud.mount" ];

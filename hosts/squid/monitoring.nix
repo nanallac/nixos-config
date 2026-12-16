@@ -57,7 +57,15 @@ let
   ];
 in
 {
-  imports = [ ../../modules/monitoring/node-exporter.nix ];
+  imports = [
+    ../../modules/monitoring/node-exporter.nix
+    ../../modules/monitoring/backup-notify.nix
+  ];
+
+  homelab.backupNotifications = {
+    enable = true;
+    ntfyUrl = "https://ntfy.nanall.ac";
+  };
 
   sops.secrets."monitoring/smtp_password" = { };
 
