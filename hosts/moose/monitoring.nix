@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, homeServices, ... }:
 
 let
   smtpHost = "pixel.mxrouting.net";
@@ -23,6 +23,15 @@ let
       ];
     };
 
+  # Keep app checks in sync with lib/home-services.nix.
+  appEndpoints = map
+    (name: mkEndpoint {
+      name = lib.removeSuffix ".nanall.ac" name;
+      group = "apps";
+      url = "https://${name}/";
+    })
+    (builtins.attrNames homeServices.monitoredServices);
+
   gatusEndpoints = [
     (mkEndpoint {
       name = "router";
@@ -30,12 +39,6 @@ let
       url = "icmp://192.168.1.1";
       conditions = [ "[CONNECTED] == true" ];
       interval = "30s";
-    })
-    (mkEndpoint {
-      name = "ha";
-      group = "network";
-      url = "http://192.168.1.186:8123/manifest.json";
-      conditions = [ "[STATUS] == 200" ];
     })
     (mkEndpoint {
       name = "akita";
@@ -75,66 +78,11 @@ let
       conditions = [ "[CONNECTED] == true" ];
     })
     (mkEndpoint {
-      name = "media";
-      group = "apps";
-      url = "https://media.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "cloud";
-      group = "apps";
-      url = "https://cloud.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "office";
-      group = "apps";
-      url = "https://office.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "docs";
-      group = "apps";
-      url = "https://docs.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "forge";
-      group = "apps";
-      url = "https://forge.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "disks";
-      group = "apps";
-      url = "https://disks.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "books";
-      group = "apps";
-      url = "https://books.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "music";
-      group = "apps";
-      url = "https://music.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "mattermost";
-      group = "apps";
-      url = "https://mattermost.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "search";
-      group = "apps";
-      url = "https://search.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "chores";
-      group = "apps";
-      url = "https://chores.nanall.ac/";
-    })
-    (mkEndpoint {
-      name = "ha-proxy";
+      name = "Home Assistant";
       group = "apps";
       url = "https://home.nanall.ac/";
     })
-  ];
+  ] ++ appEndpoints;
 
   zfsMetricsScript = ''
     set -eu
@@ -146,17 +94,27 @@ let
       echo '# TYPE homelab_zpool_size_bytes gauge'
       echo '# HELP homelab_zpool_alloc_bytes ZFS pool allocated bytes'
       echo '# TYPE homelab_zpool_alloc_bytes gauge'
+      echo '# HELP homelab_zpool_free_bytes ZFS pool free bytes'
+      echo '# TYPE homelab_zpool_free_bytes gauge'
       echo '# HELP homelab_zpool_healthy ZFS pool health (1 = ONLINE)'
       echo '# TYPE homelab_zpool_healthy gauge'
-      zpool list -Hp -o name,size,alloc,health | while IFS=$'\t' read -r name size alloc health; do
+      zpool list -Hp -o name,size,alloc,free,health | while IFS=$'\t' read -r name size alloc free health; do
         echo "homelab_zpool_size_bytes{zpool=\"$name\"} $size"
         echo "homelab_zpool_alloc_bytes{zpool=\"$name\"} $alloc"
+        echo "homelab_zpool_free_bytes{zpool=\"$name\"} $free"
         if [ "$health" = "ONLINE" ]; then
           healthy=1
         else
           healthy=0
         fi
         echo "homelab_zpool_healthy{zpool=\"$name\"} $healthy"
+      done
+      echo '# HELP homelab_zfs_dataset_used_bytes ZFS dataset used bytes (including descendants)'
+      echo '# TYPE homelab_zfs_dataset_used_bytes gauge'
+      zfs list -Hp -o name,used,mountpoint | while IFS=$'\t' read -r name used mountpoint; do
+        zpool=''${name%%/*}
+        leaf=''${name##*/}
+        echo "homelab_zfs_dataset_used_bytes{zpool=\"$zpool\",dataset=\"$name\",name=\"$leaf\",mountpoint=\"$mountpoint\"} $used"
       done
     } > "$tmp"
     chmod 0644 "$tmp"

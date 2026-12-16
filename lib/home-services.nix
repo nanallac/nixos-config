@@ -70,10 +70,39 @@ let
   # Services that should only resolve on the tailnet, never to a LAN IP.
   tailnetOnly = [ "adguard.ts.nanall.ac" "status.ts.nanall.ac" ];
 
+  # Moose services get an HTTPS health check in Gatus automatically.  Add a
+  # name here when it isn't a web UI, is intentionally offline, or already has
+  # a more specific check in hosts/moose/monitoring.nix.
+  healthCheckExclude = [
+    "adguard.nanall.ac" # checked locally to avoid a DNS loop
+    "adguard.ts.nanall.ac" # tailnet-only, checked from squid
+    "akita.nanall.ac" # covered by the direct Proxmox check
+    "ha.nanall.ac" # covered by the direct Home Assistant check
+    "home.nanall.ac" # covered by the direct Home Assistant check
+    "moose.nanall.ac" # host alias, not an application
+    "nas.nanall.ac" # NAS intentionally offline
+    "ntfy.nanall.ac" # checked with certificate expiry in the core group
+    "otter.nanall.ac" # decommissioned
+    "status.nanall.ac" # Gatus itself
+    "status.ts.nanall.ac" # Gatus itself
+    "3d.nanall.ac" # printer is not always online
+  ];
+
+  mooseServices = builtins.listToAttrs (
+    map
+      (name: {
+        inherit name;
+        value = services.${name};
+      })
+      (builtins.filter (name: services.${name} == "moose") (builtins.attrNames services))
+  );
+
+  monitoredServices = builtins.removeAttrs mooseServices healthCheckExclude;
+
   byAddress = pick: builtins.mapAttrs (name: host: pick hosts.${host}) services;
 in
 {
-  inherit hosts publicRecords tailnetOnly;
+  inherit hosts publicRecords tailnetOnly monitoredServices;
   tailnetRecords = byAddress (h: h.tailnet);
   lanRecords = builtins.removeAttrs (byAddress (h: h.lan)) tailnetOnly;
   headscaleRecords = publicRecords // byAddress (h: h.tailnet);
