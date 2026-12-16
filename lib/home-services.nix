@@ -42,7 +42,6 @@ let
     "search.nanall.ac" = "moose";
     "streams.nanall.ac" = "moose";
     "chores.nanall.ac" = "moose";
-    "mattermost.nanall.ac" = "moose";
     "forge.nanall.ac" = "moose";
     "ledger-uat.nanall.ac" = "moose";
     "ntfy.nanall.ac" = "moose";
