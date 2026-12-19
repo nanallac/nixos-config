@@ -74,10 +74,11 @@ ensure b2 bucket `file lifecycle` setting is set to `Keep only the last version 
 - Set Top Box
   - IP:
   - Model: Google Streamer 4k
-- Music Speaker
+- Announcement Speaker
   - IP: 192.168.1.171
   - Hostname: finch
   - OS: NixOS
+  - Role: output-only Wyoming satellite for Home Assistant TTS announcements
 
 ### IP Cameras
 - front doorbell

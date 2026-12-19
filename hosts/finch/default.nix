@@ -1,24 +1,57 @@
 { pkgs, config, lib, inputs, ... }:
 
+let
+  # wyoming-satellite has no output-only option upstream.  We run it with no
+  # microphone (empty --mic-command) so it acts as a TTS announcement speaker;
+  # this patch stops Home Assistant's RunSatellite event from starting a voice
+  # pipeline that would wait forever for microphone audio.
+  wyomingSatellite = pkgs.wyoming-satellite.overridePythonAttrs (oldAttrs: {
+    patches = (oldAttrs.patches or [ ]) ++ [
+      ./wyoming-satellite-output-only.patch
+    ];
+  });
+
+  wyomingUser = "wyoming-satellite";
+in
 {
   imports = [
     "${inputs.nixpkgs}/nixos/modules/profiles/minimal.nix"
     ../../modules/wifi
   ];
 
-  services.squeezelite = {
+  services.wyoming.satellite = {
     enable = true;
-    # discovery was not occuring automagically
-    # force usb speaker output
-    extraArgs = ''
-      -s 192.168.1.40 \
-      -o "sysdefault:CARD=Phone"
-    '';
+    package = wyomingSatellite;
+    user = wyomingUser;
+    group = wyomingUser;
+    name = "Finch";
+    area = "Living Room";
+    # No microphone input: this machine is used for TTS announcements only.
+    microphone.command = "";
+    microphone.autoGain = 0;
+    microphone.noiseSuppression = 0;
+    sound.command = "${pkgs.alsa-utils}/bin/aplay -q -D plughw:CARD=Phone,DEV=0 -r 22050 -c 1 -f S16_LE -t raw";
+    vad.enable = false;
   };
 
-  systemd.tmpfiles.rules = [
-    "d /var/lib/squeezelite 0755 - - - -"
-  ];
+  users.users.${wyomingUser} = {
+    isSystemUser = true;
+    group = wyomingUser;
+    extraGroups = [ "audio" ];
+  };
+  users.groups.${wyomingUser} = { };
+
+  networking.firewall.allowedTCPPorts = [ 10700 ];
+
+  # The upstream module hardens the service with PrivateDevices/PrivateUsers,
+  # which assumes audio goes through a user PipeWire/PulseAudio socket.  We use
+  # ALSA directly from a system user, so allow access to /dev/snd instead.
+  systemd.services.wyoming-satellite.serviceConfig = {
+    PrivateDevices = lib.mkForce false;
+    PrivateUsers = lib.mkForce false;
+    DevicePolicy = lib.mkForce "auto";
+    DeviceAllow = lib.mkForce [ ];
+  };
 
   services.actkbd.enable = true;
   services.actkbd.bindings = [
@@ -81,12 +114,5 @@
   zramSwap = {
     enable = true;
     algorithm = "zstd";
-  };
-
-  # hardware.alsa.enable = true;
-  services.pipewire = {
-    enable = true;
-    alsa.enable = true;
-    pulse.enable = true;
   };
 }

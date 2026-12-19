@@ -1,0 +1,15 @@
+--- a/wyoming_satellite/satellite.py
++++ b/wyoming_satellite/satellite.py
+@@ -987,8 +987,12 @@
+     async def event_from_server(self, event: Event) -> None:
+         await super().event_from_server(event)
+ 
+         if RunSatellite.is_type(event.type):
++            if not self.settings.mic.enabled:
++                # Output-only satellite: Home Assistant can still send TTS
++                # announcements, but there is no microphone to stream.
++                return
+             self.is_streaming = True
+             _LOGGER.info("Streaming audio")
+             await self._send_run_pipeline()
+             await self.trigger_streaming_start()
